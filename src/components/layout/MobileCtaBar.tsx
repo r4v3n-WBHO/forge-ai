@@ -23,7 +23,11 @@ export function MobileCtaBar() {
         const rect = contact.getBoundingClientRect()
         contactVisible = rect.top < window.innerHeight && rect.bottom > 0
       }
-      setShow(pastHero && !contactVisible)
+      // Also step aside once the footer is on screen, so the bar never floats
+      // over the footer's legal row at the bottom of the page.
+      const footer = document.getElementById('site-footer')
+      const footerVisible = footer ? footer.getBoundingClientRect().top < window.innerHeight : false
+      setShow(pastHero && !contactVisible && !footerVisible)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })

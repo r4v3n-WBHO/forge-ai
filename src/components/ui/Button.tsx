@@ -68,7 +68,14 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'md', fullWidth, iconLeft, iconRight, className, children, ...props },
   ref,
 ) {
-  const classes = cn(base, variants[variant], sizes[size], fullWidth && 'w-full', className)
+  const classes = cn(
+    base,
+    variants[variant],
+    sizes[size],
+    // Full-width buttons may wrap their label rather than clip on narrow phones.
+    fullWidth && 'w-full whitespace-normal text-center',
+    className,
+  )
   const content = (
     <>
       {iconLeft}

@@ -13,7 +13,7 @@ export function WhyForgeAI() {
         description="We are a long-term technology partner, not just another AI agency."
       />
 
-      <div className="mt-16 grid gap-8 md:grid-cols-3">
+      <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {whyPillars.map((pillar, index) => {
           const Icon = pillar.icon
           const delay = ((index % 3) + 1) as 1 | 2 | 3

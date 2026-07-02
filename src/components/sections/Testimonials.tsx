@@ -27,7 +27,7 @@ export function Testimonials() {
         description="Real feedback from the businesses we work with — measured in hours saved, faster responses and quicker payback."
       />
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3 lg:mt-16">
+      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:mt-16">
         {testimonials.map((testimonial, index) => (
           <Reveal
             key={`${testimonial.name}-${index}`}

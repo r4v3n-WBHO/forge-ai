@@ -26,7 +26,7 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="bg-navy-950 text-navy-100">
+    <footer id="site-footer" className="bg-navy-950 text-navy-100">
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           {/* Brand + social */}
@@ -41,7 +41,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Forge AI on LinkedIn"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
               >
                 <Linkedin className="h-5 w-5" />
               </a>
@@ -50,14 +50,14 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Forge AI on YouTube"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
               >
                 <Youtube className="h-5 w-5" />
               </a>
               <a
                 href={`mailto:${site.email}`}
                 aria-label="Email Forge AI"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-700 text-navy-200 transition-colors hover:border-forge-500 hover:text-forge-400"
               >
                 <Mail className="h-5 w-5" />
               </a>

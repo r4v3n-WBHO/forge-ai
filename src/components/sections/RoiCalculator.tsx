@@ -44,7 +44,7 @@ function SliderField({
           </span>
           {label}
         </label>
-        <span className="shrink-0 rounded-lg bg-card px-3 py-1 text-sm font-semibold tabular-nums text-foreground shadow-soft ring-1 ring-border">
+        <span className="shrink-0 rounded-lg bg-card px-3 py-1 text-base font-semibold tabular-nums text-foreground shadow-soft ring-1 ring-border sm:text-sm">
           {displayValue}
         </span>
       </div>
@@ -58,7 +58,7 @@ function SliderField({
         aria-valuetext={ariaValueText}
         aria-describedby={help ? `${id}-help` : undefined}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-navy-200 accent-forge-500 dark:bg-navy-700"
+        className="w-full"
       />
       {help ? (
         <p id={`${id}-help`} className="text-xs text-muted-foreground">
@@ -81,12 +81,12 @@ function ResultRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-3 last:border-b-0">
-      <span className="text-sm text-navy-200">{label}</span>
+      <span className="min-w-0 text-sm text-navy-200">{label}</span>
       <span
         className={
           accent
-            ? 'text-lg font-semibold tabular-nums text-success-400'
-            : 'text-lg font-semibold tabular-nums text-white'
+            ? 'shrink-0 text-lg font-semibold tabular-nums text-success-400'
+            : 'shrink-0 text-lg font-semibold tabular-nums text-white'
         }
       >
         {value}
@@ -103,6 +103,14 @@ export function RoiCalculator() {
     <K extends keyof RoiInputs>(field: K) =>
     (value: number) =>
       setInputs((prev) => ({ ...prev, [field]: value }))
+
+  // Plain-language descriptor so a non-technical user knows whether their
+  // automation estimate is sensible.
+  const autoDescriptor =
+    inputs.automationPct <= 40 ? 'Conservative' : inputs.automationPct <= 60 ? 'Typical' : 'Ambitious'
+
+  // Abbreviate large ZAR values so the hero figure never overflows its tile.
+  const compactZar = (v: number) => (v >= 1_000_000 ? `R${(v / 1_000_000).toFixed(1)}m` : formatCurrency(v))
 
   // Payback: graceful display at the extremes (never a scary huge number).
   const paybackDisplay = !Number.isFinite(results.paybackMonths)
@@ -139,6 +147,7 @@ export function RoiCalculator() {
               max={ROI_LIMITS.employees.max}
               step={ROI_LIMITS.employees.step}
               ariaValueText={`${formatNumber(inputs.employees)} employees`}
+              help="People who spend time on the repetitive work you'd like to automate — not your whole company."
               onChange={update('employees')}
             />
             <SliderField
@@ -146,16 +155,17 @@ export function RoiCalculator() {
               label="Average hourly wage"
               icon={Wallet}
               value={inputs.hourlyWage}
-              displayValue={formatCurrency(inputs.hourlyWage)}
+              displayValue={`${formatCurrency(inputs.hourlyWage)}/hr`}
               min={ROI_LIMITS.hourlyWage.min}
               max={ROI_LIMITS.hourlyWage.max}
               step={ROI_LIMITS.hourlyWage.step}
               ariaValueText={`${formatCurrency(inputs.hourlyWage)} per hour`}
+              help="Rough hourly cost of those people (salary + overhead). Quick guess: monthly salary ÷ 160."
               onChange={update('hourlyWage')}
             />
             <SliderField
               id="roi-hours-wasted"
-              label="Hours wasted per week (per employee)"
+              label="Hours wasted per week (per person)"
               icon={Clock}
               value={inputs.hoursWastedPerWeek}
               displayValue={`${inputs.hoursWastedPerWeek} hrs`}
@@ -163,19 +173,20 @@ export function RoiCalculator() {
               max={ROI_LIMITS.hoursWastedPerWeek.max}
               step={ROI_LIMITS.hoursWastedPerWeek.step}
               ariaValueText={`${inputs.hoursWastedPerWeek} hours per week`}
+              help="Per person, on repetitive manual tasks. Most owners estimate 5–10 hrs."
               onChange={update('hoursWastedPerWeek')}
             />
             <SliderField
               id="roi-automation-pct"
-              label="Automation potential"
+              label="How much of that can be automated?"
               icon={TrendingUp}
               value={inputs.automationPct}
-              displayValue={`${inputs.automationPct}%`}
+              displayValue={`${inputs.automationPct}% · ${autoDescriptor}`}
               min={ROI_LIMITS.automationPct.min}
               max={ROI_LIMITS.automationPct.max}
               step={ROI_LIMITS.automationPct.step}
-              ariaValueText={`${inputs.automationPct} percent`}
-              help="The share of that repetitive time that's realistically automatable."
+              ariaValueText={`${inputs.automationPct} percent — ${autoDescriptor}`}
+              help="Not sure? Most businesses land around 45–55% — the repetitive, rule-based steps like invoicing, data entry, report generation and inbox triage."
               onChange={update('automationPct')}
             />
           </div>
@@ -188,16 +199,16 @@ export function RoiCalculator() {
         >
           {/* Hero figures: payback + value of time reclaimed */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
+            <div className="min-w-0 rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
               <p className="text-sm text-navy-200">Payback period</p>
-              <p className="mt-1 text-4xl font-bold tabular-nums text-white sm:text-5xl">
+              <p className="mt-1 text-3xl font-bold leading-tight tabular-nums text-white sm:text-4xl">
                 {paybackDisplay}
               </p>
             </div>
-            <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
+            <div className="min-w-0 rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
               <p className="text-sm text-navy-200">Annual value of reclaimed time</p>
-              <p className="mt-1 text-4xl font-bold tabular-nums text-success-400 sm:text-5xl">
-                {formatCurrency(results.annualValue)}
+              <p className="mt-1 text-3xl font-bold leading-tight tabular-nums text-success-400 sm:text-4xl">
+                {compactZar(results.annualValue)}
               </p>
             </div>
           </div>
