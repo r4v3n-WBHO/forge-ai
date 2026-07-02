@@ -3,10 +3,11 @@ import { Check, ChevronDown } from 'lucide-react'
 import { Section } from '@/components/ui/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
 import { Reveal } from '@/lib/reveal'
 import { cn } from '@/lib/utils'
 import { industries, type Industry } from '@/data/industries'
-import { SECTION_IDS } from '@/data/site'
+import { site, SECTION_IDS } from '@/data/site'
 
 /** A single expandable industry card: header button toggles a smooth-reveal idea list. */
 function IndustryCard({ industry, open, onToggle }: {
@@ -116,6 +117,15 @@ export function Industries() {
           </Reveal>
         ))}
       </ul>
+
+      <Reveal className="mt-10 flex flex-col items-center gap-3 text-center">
+        <p className="text-sm text-muted-foreground">
+          Don&apos;t see your industry? We build around how your business actually works.
+        </p>
+        <Button variant="outline" href={site.bookingUrl} target="_blank" rel="noopener noreferrer">
+          {site.ctaLabel}
+        </Button>
+      </Reveal>
     </Section>
   )
 }

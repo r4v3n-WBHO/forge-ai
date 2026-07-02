@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://forgeai.co.za/sitemap.xml
+Sitemap: https://r4v3n-wbho.github.io/forge-ai/sitemap.xml

@@ -26,6 +26,11 @@ export const site = {
   description:
     'We help businesses automate repetitive work, save hundreds of hours, and unlock measurable ROI using practical AI.',
 
+  // Single, consistent label for the primary conversion action — used everywhere.
+  ctaLabel: 'Book a Free AI Assessment',
+  // Reassurance shown next to primary CTAs to lower the perceived risk of clicking.
+  ctaBlurb: '30-minute call · Free · No obligation · Leave with 2–3 automation ideas for your business.',
+
   // TODO: replace with the real booking link (Cal.com / Calendly / HubSpot meeting).
   bookingUrl: 'https://cal.com/forge-ai/ai-assessment',
   // TODO: replace with the real contact inbox.
@@ -53,24 +58,29 @@ export const navLinks: { label: string; href: string }[] = [
   { label: 'Why Forge', href: `#${SECTION_IDS.why}` },
 ]
 
-/** Future pages — stubbed routes so the nav/footer can link ahead of content. */
+/**
+ * Footer navigation — only links that actually go somewhere today (on-page
+ * anchors + the real Privacy page). We deliberately do NOT advertise future
+ * stub pages (About / Case Studies / Blog / Pricing) here, because dead links
+ * erode trust on a conversion-focused site. Add them back as they ship.
+ */
 export const footerNav: { heading: string; links: { label: string; href: string }[] }[] = [
   {
-    heading: 'Company',
+    heading: 'Explore',
     links: [
       { label: 'How it works', href: `#${SECTION_IDS.howItWorks}` },
-      { label: 'Why Forge AI', href: `#${SECTION_IDS.why}` },
-      { label: 'About', href: '/about' },
-      { label: 'Case Studies', href: '/case-studies' },
+      { label: 'ROI Calculator', href: `#${SECTION_IDS.roi}` },
+      { label: 'AI Builds', href: `#${SECTION_IDS.integrations}` },
+      { label: 'Industries', href: `#${SECTION_IDS.industries}` },
     ],
   },
   {
-    heading: 'Resources',
+    heading: 'Company',
     links: [
-      { label: 'AI Builds', href: `#${SECTION_IDS.integrations}` },
-      { label: 'ROI Calculator', href: `#${SECTION_IDS.roi}` },
-      { label: 'Blog', href: '/blog' },
-      { label: 'Pricing', href: '/pricing' },
+      { label: 'Why Forge AI', href: `#${SECTION_IDS.why}` },
+      { label: 'Results', href: `#${SECTION_IDS.testimonials}` },
+      { label: 'Watch a build', href: `#${SECTION_IDS.watch}` },
+      { label: 'Privacy Policy', href: '/privacy' },
     ],
   },
 ]

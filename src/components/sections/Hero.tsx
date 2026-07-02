@@ -72,7 +72,7 @@ export function Hero() {
                   rel="noopener noreferrer"
                   iconRight={<ArrowRight className="h-5 w-5" aria-hidden />}
                 >
-                  Book a Free AI Assessment
+                  {site.ctaLabel}
                 </Button>
                 <Button
                   variant="outline"
@@ -82,6 +82,7 @@ export function Hero() {
                   See Real AI Builds
                 </Button>
               </div>
+              <p className="mt-4 text-sm text-muted-foreground">{site.ctaBlurb}</p>
             </Reveal>
 
             <Reveal delay={4}>
@@ -89,7 +90,7 @@ export function Hero() {
                 {TRUST_POINTS.map((point) => (
                   <li key={point} className="inline-flex items-center gap-2">
                     <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-success-500"
+                      className="h-4 w-4 shrink-0 text-success-600 dark:text-success-500"
                       aria-hidden
                     />
                     {point}

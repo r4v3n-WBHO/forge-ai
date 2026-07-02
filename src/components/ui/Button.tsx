@@ -2,17 +2,17 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'inverse'
+type Variant = 'primary' | 'outline' | 'ghost' | 'inverse'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-all duration-200 ease-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forge-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<Variant, string> = {
+  // Dark navy text on vivid forge-orange: 7.2:1 contrast (AA pass) while keeping
+  // the bright brand colour. White-on-forge-500 was only 2.6:1 (a WCAG failure).
   primary:
-    'bg-forge-500 text-white shadow-soft hover:bg-forge-600 hover:shadow-glow active:translate-y-px',
-  secondary:
-    'bg-navy-900 text-white hover:bg-navy-800 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100 active:translate-y-px',
+    'bg-forge-500 text-navy-950 shadow-soft hover:bg-forge-400 hover:shadow-glow active:translate-y-px',
   outline:
     'border border-border bg-transparent text-foreground hover:bg-muted hover:border-navy-300 dark:hover:border-navy-600',
   ghost: 'bg-transparent text-foreground hover:bg-muted',

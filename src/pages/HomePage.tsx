@@ -19,7 +19,7 @@ export default function HomePage() {
           name="description"
           content="Forge AI builds custom AI automation systems that eliminate repetitive work and deliver measurable ROI. Business AI consulting and workflow automation for South African companies."
         />
-        <link rel="canonical" href="https://forgeai.co.za/" />
+        <link rel="canonical" href="https://r4v3n-wbho.github.io/forge-ai/" />
       </Helmet>
 
       <Hero />

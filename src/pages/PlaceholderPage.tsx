@@ -35,7 +35,7 @@ export default function PlaceholderPage({
               rel="noopener noreferrer"
               iconLeft={<CalendarClock className="h-4 w-4" />}
             >
-              Book a Free Assessment
+              {site.ctaLabel}
             </Button>
           </div>
         </div>

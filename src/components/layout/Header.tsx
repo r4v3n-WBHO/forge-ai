@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Menu, X, CalendarClock } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -10,6 +10,7 @@ import { ThemeToggle } from './ThemeToggle'
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -18,11 +19,21 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Lock body scroll while the mobile menu is open.
+  // While the mobile menu is open: lock body scroll and close on Escape,
+  // returning focus to the toggle button.
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      document.removeEventListener('keydown', onKey)
     }
   }, [open])
 
@@ -34,12 +45,7 @@ export function Header() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-6 lg:px-8">
-        <Link
-          to="/"
-          aria-label="Forge AI home"
-          className="rounded-md"
-          onClick={() => setOpen(false)}
-        >
+        <Link to="/" aria-label="Forge AI home" className="rounded-md" onClick={() => setOpen(false)}>
           <BrandLogo />
         </Link>
 
@@ -59,7 +65,7 @@ export function Header() {
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
           <Button href={site.bookingUrl} target="_blank" rel="noopener noreferrer" size="sm">
-            Book a Free Assessment
+            {site.ctaLabel}
           </Button>
         </div>
 
@@ -67,9 +73,11 @@ export function Header() {
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
+            ref={toggleRef}
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground"
           >
@@ -78,19 +86,10 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile menu panel */}
-      <div
-        className={cn(
-          'lg:hidden',
-          open ? 'pointer-events-auto' : 'pointer-events-none',
-        )}
-      >
-        <div
-          className={cn(
-            'glass border-b border-border transition-all duration-300',
-            open ? 'max-h-[80vh] opacity-100' : 'max-h-0 overflow-hidden opacity-0',
-          )}
-        >
+      {/* Mobile menu panel — only in the DOM when open, so hidden links are never
+          tabbable and it's fully removed from assistive tech when closed. */}
+      {open ? (
+        <div id="mobile-menu" className="glass animate-fade-in border-b border-border lg:hidden">
           <nav className="flex flex-col gap-1 px-5 py-4 sm:px-6" aria-label="Mobile">
             {navLinks.map((link) => (
               <a
@@ -112,7 +111,7 @@ export function Header() {
               iconLeft={<CalendarClock className="h-4 w-4" />}
               onClick={() => setOpen(false)}
             >
-              Book a Free Assessment
+              {site.ctaLabel}
             </Button>
             <a
               href={`#${SECTION_IDS.contact}`}
@@ -123,7 +122,7 @@ export function Header() {
             </a>
           </nav>
         </div>
-      </div>
+      ) : null}
     </header>
   )
 }

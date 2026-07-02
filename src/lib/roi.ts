@@ -1,13 +1,21 @@
 /**
  * ROI model — the single source of truth for the interactive calculator.
  *
- * The numbers are intentionally conservative and defensible so the resulting
- * ROI is credible rather than inflated:
- *   - 48 working weeks/year (excludes ~4 weeks of leave & public holidays).
- *   - Implementation cost = a fixed build fee + a scope factor that scales
- *     with the size of the opportunity.
+ * Design goals (post-review): the numbers must be DEFENSIBLE to a skeptical
+ * owner, so:
+ *   - Implementation cost is derived from PROJECT SCOPE (team size + automation
+ *     depth), NOT as a fraction of the savings — the old model tied cost to
+ *     savings, which made a spectacular ROI mathematically unavoidable.
+ *   - "Value of reclaimed time" applies a conservative realisation rate, because
+ *     not every reclaimed hour converts to cash — it is redeployed capacity.
+ *   - Inputs are capped to realistic SME ranges so the tool can't produce
+ *     absurd (billion-rand) figures.
+ * The calculator UI additionally floors ROI at 0% and caps the displayed ROI so
+ * it never shows a discouraging-negative or fantasy number at the extremes.
  * All monetary values are in ZAR.
  */
+
+import { clamp } from './utils'
 
 export interface RoiInputs {
   /** Number of employees affected by the automation. */
@@ -21,35 +29,47 @@ export interface RoiInputs {
 }
 
 export interface RoiResults {
-  hoursSavedPerYear: number
-  annualSalarySavings: number
+  /** Hours of repetitive work removed per year. */
+  hoursReclaimedPerYear: number
+  /** Rand value of that reclaimed time, after the realisation haircut. */
+  annualValue: number
+  /** Scope-based, realistic build investment (independent of the savings). */
   implementationCost: number
-  /** Months to recover the implementation cost from savings. */
+  /** Months to recover the implementation cost from the annual value. */
   paybackMonths: number
-  /** First-year ROI as a percentage. */
+  /** First-year ROI as a percentage (can be negative for tiny scopes). */
   roiPct: number
-  /** Savings minus implementation cost in year one. */
+  /** Annual value minus implementation cost in year one. */
   netFirstYear: number
 }
 
+// Deliberately modest defaults so the first-view estimate lands in a credible,
+// sub-cap band (~2x return, payback in months) rather than pinned at "300%+".
 export const ROI_DEFAULTS: RoiInputs = {
-  employees: 10,
-  hourlyWage: 250,
-  hoursWastedPerWeek: 8,
-  automationPct: 60,
+  employees: 8,
+  hourlyWage: 280,
+  hoursWastedPerWeek: 7,
+  automationPct: 45,
 }
 
+/** Ranges tuned to real SMEs so the tool never produces nonsense figures. */
 export const ROI_LIMITS = {
-  employees: { min: 1, max: 500, step: 1 },
-  hourlyWage: { min: 50, max: 2000, step: 10 },
-  hoursWastedPerWeek: { min: 1, max: 40, step: 1 },
-  automationPct: { min: 10, max: 90, step: 5 },
+  employees: { min: 2, max: 75, step: 1 },
+  hourlyWage: { min: 120, max: 1200, step: 10 },
+  hoursWastedPerWeek: { min: 3, max: 25, step: 1 },
+  automationPct: { min: 25, max: 80, step: 5 },
 } as const
 
-const WORKING_WEEKS = 48
-const BASE_BUILD_FEE = 45_000
-const SCOPE_FACTOR = 0.15
-const MIN_IMPLEMENTATION = 35_000
+/** Working weeks per year (excludes ~6 weeks of leave, public holidays, ramp). */
+const WORKING_WEEKS = 46
+/** Not every reclaimed hour becomes cash — this is redeployable capacity. */
+const REALISATION_RATE = 0.65
+/** Scope-based build cost drivers. */
+const BASE_BUILD_FEE = 30_000
+const PER_EMPLOYEE_FEE = 2_000
+const DEPTH_FEE = 45_000 // multiplied by automation fraction
+const MIN_IMPLEMENTATION = 25_000
+const MAX_IMPLEMENTATION = 400_000
 
 /** Round to the nearest R1 000 for clean, believable figures. */
 function roundToThousand(value: number) {
@@ -60,24 +80,30 @@ export function computeRoi(inputs: RoiInputs): RoiResults {
   const employees = Math.max(0, inputs.employees)
   const hourlyWage = Math.max(0, inputs.hourlyWage)
   const hoursWastedPerWeek = Math.max(0, inputs.hoursWastedPerWeek)
-  const automation = Math.min(Math.max(inputs.automationPct, 0), 100) / 100
+  const automation = clamp(inputs.automationPct, 0, 100) / 100
 
-  const hoursSavedPerYear = employees * hoursWastedPerWeek * automation * WORKING_WEEKS
-  const annualSalarySavings = hoursSavedPerYear * hourlyWage
+  const hoursReclaimedPerYear = Math.round(
+    employees * hoursWastedPerWeek * automation * WORKING_WEEKS,
+  )
+  const annualValue = Math.round(hoursReclaimedPerYear * hourlyWage * REALISATION_RATE)
 
-  const implementationCost = roundToThousand(
-    Math.max(MIN_IMPLEMENTATION, BASE_BUILD_FEE + annualSalarySavings * SCOPE_FACTOR),
+  // Cost is driven by scope (team size + automation depth), independent of the
+  // value produced, then clamped to a sane build-project band.
+  const implementationCost = clamp(
+    roundToThousand(BASE_BUILD_FEE + employees * PER_EMPLOYEE_FEE + automation * DEPTH_FEE),
+    MIN_IMPLEMENTATION,
+    MAX_IMPLEMENTATION,
   )
 
-  const monthlySavings = annualSalarySavings / 12
-  const paybackMonths = monthlySavings > 0 ? implementationCost / monthlySavings : Infinity
+  const monthlyValue = annualValue / 12
+  const paybackMonths = monthlyValue > 0 ? implementationCost / monthlyValue : Infinity
   const roiPct =
-    implementationCost > 0 ? ((annualSalarySavings - implementationCost) / implementationCost) * 100 : 0
-  const netFirstYear = annualSalarySavings - implementationCost
+    implementationCost > 0 ? ((annualValue - implementationCost) / implementationCost) * 100 : 0
+  const netFirstYear = annualValue - implementationCost
 
   return {
-    hoursSavedPerYear,
-    annualSalarySavings,
+    hoursReclaimedPerYear,
+    annualValue,
     implementationCost,
     paybackMonths,
     roiPct,

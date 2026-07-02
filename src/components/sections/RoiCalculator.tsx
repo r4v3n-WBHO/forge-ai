@@ -20,6 +20,7 @@ function SliderField({
   max,
   step,
   ariaValueText,
+  help,
   onChange,
 }: {
   id: string
@@ -31,13 +32,14 @@ function SliderField({
   max: number
   step: number
   ariaValueText: string
+  help?: string
   onChange: (value: number) => void
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
         <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forge-500/10 text-forge-600 dark:text-forge-400">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forge-500/10 text-forge-700 dark:text-forge-400">
             <Icon className="h-4 w-4" aria-hidden />
           </span>
           {label}
@@ -54,9 +56,15 @@ function SliderField({
         step={step}
         value={value}
         aria-valuetext={ariaValueText}
+        aria-describedby={help ? `${id}-help` : undefined}
         onChange={(e) => onChange(Number(e.target.value))}
         className="h-2 w-full cursor-pointer appearance-none rounded-full bg-navy-200 accent-forge-500 dark:bg-navy-700"
       />
+      {help ? (
+        <p id={`${id}-help`} className="text-xs text-muted-foreground">
+          {help}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -91,26 +99,36 @@ export function RoiCalculator() {
   const [inputs, setInputs] = useState<RoiInputs>(ROI_DEFAULTS)
   const results = useMemo(() => computeRoi(inputs), [inputs])
 
-  const update = <K extends keyof RoiInputs>(field: K) => (value: number) =>
-    setInputs((prev) => ({ ...prev, [field]: value }))
+  const update =
+    <K extends keyof RoiInputs>(field: K) =>
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, [field]: value }))
 
-  const paybackDisplay = Number.isFinite(results.paybackMonths)
-    ? `${formatNumber(results.paybackMonths, { decimals: 1 })} months`
-    : '—'
-  const roiDisplay = Number.isFinite(results.roiPct) ? `${Math.round(results.roiPct)}%` : '—'
+  // Payback: graceful display at the extremes (never a scary huge number).
+  const paybackDisplay = !Number.isFinite(results.paybackMonths)
+    ? '—'
+    : results.paybackMonths < 1
+      ? '< 1 month'
+      : results.paybackMonths > 24
+        ? '24+ months'
+        : `${formatNumber(results.paybackMonths, { decimals: 1 })} months`
+
+  // ROI: floored at 0 (never discouraging-negative) and capped (never a fantasy %).
+  const roiDisplay =
+    results.roiPct >= 300 ? '300%+' : `${Math.max(0, Math.round(results.roiPct))}%`
 
   return (
     <Section id={SECTION_IDS.roi} variant="muted">
       <SectionHeading
         eyebrow="ROI Calculator"
         title="See what automation is worth to you"
-        description="Move the sliders to estimate the time and money AI automation could save your business each year."
+        description="Adjust the sliders to match your business — the estimate updates instantly."
       />
 
       <div className="mt-14 grid gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-10">
         {/* Inputs */}
         <Reveal className="flex flex-col justify-center rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
-          <div className="flex flex-col gap-7">
+          <div className="flex flex-col gap-6">
             <SliderField
               id="roi-employees"
               label="Employees affected"
@@ -149,7 +167,7 @@ export function RoiCalculator() {
             />
             <SliderField
               id="roi-automation-pct"
-              label="Estimated automation potential"
+              label="Automation potential"
               icon={TrendingUp}
               value={inputs.automationPct}
               displayValue={`${inputs.automationPct}%`}
@@ -157,6 +175,7 @@ export function RoiCalculator() {
               max={ROI_LIMITS.automationPct.max}
               step={ROI_LIMITS.automationPct.step}
               ariaValueText={`${inputs.automationPct} percent`}
+              help="The share of that repetitive time that's realistically automatable."
               onChange={update('automationPct')}
             />
           </div>
@@ -167,18 +186,18 @@ export function RoiCalculator() {
           delay={2}
           className="flex flex-col rounded-2xl bg-navy-900 p-6 text-white shadow-card ring-1 ring-white/10 sm:p-8"
         >
-          {/* Hero: ROI + payback */}
+          {/* Hero figures: payback + value of time reclaimed */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
-              <p className="text-sm text-navy-200">Estimated ROI (year one)</p>
-              <p className="mt-1 text-4xl font-bold tabular-nums text-success-400 sm:text-5xl">
-                {roiDisplay}
-              </p>
-            </div>
             <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
               <p className="text-sm text-navy-200">Payback period</p>
               <p className="mt-1 text-4xl font-bold tabular-nums text-white sm:text-5xl">
                 {paybackDisplay}
+              </p>
+            </div>
+            <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
+              <p className="text-sm text-navy-200">Annual value of reclaimed time</p>
+              <p className="mt-1 text-4xl font-bold tabular-nums text-success-400 sm:text-5xl">
+                {formatCurrency(results.annualValue)}
               </p>
             </div>
           </div>
@@ -188,35 +207,45 @@ export function RoiCalculator() {
             <ResultRow
               label={
                 <span className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-navy-300" aria-hidden /> Hours saved per year
+                  <Clock className="h-4 w-4 text-navy-300" aria-hidden /> Hours reclaimed per year
                 </span>
               }
-              value={`${formatNumber(results.hoursSavedPerYear)} hrs`}
+              value={`${formatNumber(results.hoursReclaimedPerYear)} hrs`}
             />
             <ResultRow
               label={
                 <span className="flex items-center gap-2">
-                  <Coins className="h-4 w-4 text-navy-300" aria-hidden /> Annual salary savings
+                  <TrendingUp className="h-4 w-4 text-navy-300" aria-hidden /> Estimated first-year ROI
                 </span>
               }
-              value={formatCurrency(results.annualSalarySavings)}
+              value={roiDisplay}
               accent
             />
             <ResultRow
               label={
                 <span className="flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-navy-300" aria-hidden /> Estimated implementation
-                  cost
+                  <Wrench className="h-4 w-4 text-navy-300" aria-hidden /> Typical build investment
                 </span>
               }
               value={formatCurrency(results.implementationCost)}
             />
           </dl>
 
-          <p className="mt-6 text-xs text-navy-300">
-            Estimates only, based on 48 working weeks per year. Your actual results depend on your
-            specific workflows.
+          <p className="mt-6 flex items-start gap-2 text-xs text-navy-300">
+            <Coins className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>
+              Estimates only. Based on 46 working weeks a year and assumes ~65% of reclaimed time is
+              redeployed to higher-value work — it's freed-up capacity, not headcount cuts. Your
+              assessment confirms the exact scope and a fixed price.
+            </span>
           </p>
+
+          {results.netFirstYear < 0 ? (
+            <p className="mt-4 rounded-lg bg-white/5 p-3 text-xs text-navy-200 ring-1 ring-white/10">
+              At this scale a focused pilot or bundling a few more processes changes the maths — let&apos;s
+              find your fastest win on a quick call.
+            </p>
+          ) : null}
 
           <div className="mt-6">
             <Button
@@ -228,7 +257,7 @@ export function RoiCalculator() {
               rel="noopener noreferrer"
               iconRight={<ArrowRight className="h-5 w-5" aria-hidden />}
             >
-              Get your custom ROI assessment
+              {site.ctaLabel}
             </Button>
           </div>
         </Reveal>

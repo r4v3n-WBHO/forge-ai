@@ -37,7 +37,7 @@ export function CTA() {
             rel="noopener noreferrer"
             iconRight={<ArrowRight className="h-5 w-5" aria-hidden />}
           >
-            Book Free Consultation
+            {site.ctaLabel}
           </Button>
           <Button
             variant="inverse"
@@ -48,6 +48,7 @@ export function CTA() {
             Email Us
           </Button>
         </div>
+        <p className="mt-5 text-sm text-navy-300">{site.ctaBlurb}</p>
       </Reveal>
     </Section>
   )

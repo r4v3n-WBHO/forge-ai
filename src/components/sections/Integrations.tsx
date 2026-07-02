@@ -53,7 +53,7 @@ export function Integrations() {
                       <dt className="sr-only">Time saved</dt>
                       <dd>{item.timeSaved}</dd>
                     </div>
-                    <div className="flex items-center gap-2 font-semibold text-success-600 dark:text-success-400">
+                    <div className="flex items-center gap-2 font-semibold text-success-700 dark:text-success-400">
                       <TrendingUp className="h-4 w-4 shrink-0" aria-hidden />
                       <dt className="sr-only">Annual savings</dt>
                       <dd>{item.annualSavings}</dd>

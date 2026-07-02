@@ -2,8 +2,10 @@ import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
+import { MobileCtaBar } from './components/layout/MobileCtaBar'
 import HomePage from './pages/HomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import PrivacyPolicy from './pages/PrivacyPolicy'
 import NotFound from './pages/NotFound'
 
 /** Scroll to top on route change, but leave in-page anchor jumps alone. */
@@ -81,20 +83,12 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="/privacy"
-            element={
-              <PlaceholderPage
-                eyebrow="Legal"
-                title="Privacy Policy"
-                description="Our full privacy policy will be published here before launch."
-              />
-            }
-          />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
+      <MobileCtaBar />
     </div>
   )
 }
