@@ -6,6 +6,7 @@ import { MobileCtaBar } from './components/layout/MobileCtaBar'
 import HomePage from './pages/HomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import PrivacyPolicy from './pages/PrivacyPolicy'
+import Pricing from './pages/Pricing'
 import NotFound from './pages/NotFound'
 
 /** Scroll to top on route change, but leave in-page anchor jumps alone. */
@@ -63,16 +64,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="/pricing"
-            element={
-              <PlaceholderPage
-                eyebrow="Pricing"
-                title="Pricing"
-                description="Transparent, ROI-based pricing details are coming soon."
-              />
-            }
-          />
+          <Route path="/pricing" element={<Pricing />} />
           <Route
             path="/resources"
             element={

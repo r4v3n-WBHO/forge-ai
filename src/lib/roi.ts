@@ -69,7 +69,9 @@ const BASE_BUILD_FEE = 30_000
 const PER_EMPLOYEE_FEE = 2_000
 const DEPTH_FEE = 45_000 // multiplied by automation fraction
 const MIN_IMPLEMENTATION = 25_000
-const MAX_IMPLEMENTATION = 400_000
+// Aligned with published pricing: the sliders top out at ~R216k, so the old
+// R400k ceiling was dead headroom that contradicted the pricing page.
+const MAX_IMPLEMENTATION = 250_000
 
 /** Round to the nearest R1 000 for clean, believable figures. */
 function roundToThousand(value: number) {

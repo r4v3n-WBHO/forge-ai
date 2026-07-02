@@ -78,8 +78,8 @@ export const footerNav: { heading: string; links: { label: string; href: string 
     heading: 'Company',
     links: [
       { label: 'Why Forge AI', href: `#${SECTION_IDS.why}` },
+      { label: 'Pricing', href: '/pricing' },
       { label: 'Results', href: `#${SECTION_IDS.testimonials}` },
-      { label: 'Watch a build', href: `#${SECTION_IDS.watch}` },
       { label: 'Privacy Policy', href: '/privacy' },
     ],
   },

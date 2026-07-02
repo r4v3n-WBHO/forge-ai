@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { computeRoi, ROI_DEFAULTS, ROI_LIMITS, type RoiInputs } from '@/lib/roi'
 import { formatCurrency, formatNumber } from '@/lib/utils'
 import { site, SECTION_IDS } from '@/data/site'
+import { pricingAnchor } from '@/data/pricing'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -273,6 +275,16 @@ export function RoiCalculator() {
           </div>
         </Reveal>
       </div>
+
+      <Reveal className="mt-8 text-center text-sm text-muted-foreground">
+        {pricingAnchor}{' '}
+        <Link
+          to="/pricing"
+          className="font-semibold text-forge-700 underline-offset-4 hover:underline dark:text-forge-400"
+        >
+          See full pricing →
+        </Link>
+      </Reveal>
     </Section>
   )
 }
